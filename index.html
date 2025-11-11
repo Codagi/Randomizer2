@@ -1,0 +1,121 @@
+﻿<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diákcsoport Randomizáló</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #333;
+    margin: 2em;
+}
+h1 {
+    text-align: center;
+}
+textarea {
+    width: 100%;
+    height: 120px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+button {
+    margin: 5px;
+    padding: 10px 15px;
+    font-size: 14px;
+    cursor: pointer;
+}
+.output {
+    margin-top: 20px;
+    background: #fff;
+    padding: 15px;
+    border-radius: 6px;
+    box-shadow: 0 0 5px rgba(0,0,0,0.1);
+    white-space: pre-wrap;
+}
+label {
+    font-weight: bold;
+}
+input[type="number"] {
+    width: 60px;
+}
+</style>
+</head>
+<body>
+<h1>🎲 Diákcsoport Randomizáló</h1>
+
+<p><label>Írd be a diákok neveit (soronként egyet):</label></p>
+<textarea id="names" placeholder="pl. Anna&#10;Béla&#10;Csilla&#10;Dávid"></textarea>
+
+<div>
+    <button onclick="shuffleNames()">Nevek véletlen sorrendben</button>
+    <button onclick="randomGroups()">Véletlen csoportok</button>
+    <button onclick="pickRandom()">Egy tanuló kisorsolása</button>
+</div>
+
+<div style="margin-top:10px;">
+    <label>Csoportok száma:</label>
+    <input type="number" id="groupCount" value="2" min="1">
+</div>
+
+<div id="output" class="output"></div>
+
+<script>
+function getNames() {
+    return document.getElementById('names').value
+        .split('\n')
+        .map(n => n.trim())
+        .filter(n => n !== '');
+}
+
+function shuffle(array) {
+    // Fisher–Yates keverés
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function shuffleNames() {
+    const names = getNames();
+    if (names.length === 0) return showOutput('Nincs megadva név.');
+    const shuffled = shuffle([...names]);
+    showOutput('🎯 Véletlen sorrend:\n\n' + shuffled.join('\n'));
+}
+
+function randomGroups() {
+    const names = getNames();
+    const groupCount = parseInt(document.getElementById('groupCount').value);
+    if (names.length === 0) return showOutput('Nincs megadva név.');
+    if (groupCount < 1) return showOutput('A csoportok száma legalább 1 legyen.');
+
+    const shuffled = shuffle([...names]);
+    const groups = Array.from({ length: groupCount }, () => []);
+
+    shuffled.forEach((name, index) => {
+        groups[index % groupCount].push(name);
+    });
+
+    let result = '👥 Véletlen csoportok:\n\n';
+    groups.forEach((g, i) => {
+        result += `Csoport ${i + 1}:\n - ${g.join('\n - ')}\n\n`;
+    });
+
+    showOutput(result.trim());
+}
+
+function pickRandom() {
+    const names = getNames();
+    if (names.length === 0) return showOutput('Nincs megadva név.');
+    const randomName = names[Math.floor(Math.random() * names.length)];
+    showOutput(`🍀 Kisorsolt tanuló:\n\n${randomName}`);
+}
+
+function showOutput(text) {
+    document.getElementById('output').textContent = text;
+}
+</script>
+</body>
+</html>
